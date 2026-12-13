@@ -3,11 +3,11 @@
 use std::env;
 use std::error::Error;
 use std::fs::File;
-use std::io::{self, BufReader, Read, Seek, Write};
+use std::io::{self, BufReader, BufWriter, Read, Seek, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-use sevenz_rust2::{ArchiveReader, EncoderMethod, Password};
+use sevenz_rust2::{Archive as SevenZArchive, BlockDecoder, EncoderMethod, Password};
 use tempfile::NamedTempFile;
 use zip::{CompressionMethod, ZipArchive};
 
@@ -19,7 +19,10 @@ const SEVEN_Z_SIGNATURE: [u8; 6] = *b"7z\xBC\xAF\x27\x1C";
 
 enum Archive {
     Zip(ZipArchive<BufReader<File>>),
-    SevenZ(Box<ArchiveReader<BufReader<File>>>),
+    SevenZ {
+        archive: Box<SevenZArchive>,
+        source: BufReader<File>,
+    },
 }
 
 fn open_archive(path: &Path) -> Result<Archive, Box<dyn Error>> {
@@ -31,21 +34,24 @@ fn open_archive(path: &Path) -> Result<Archive, Box<dyn Error>> {
     let mut signature = [0; SEVEN_Z_SIGNATURE.len()];
     file.read_exact(&mut signature)?;
     file.rewind()?;
-    let reader = BufReader::new(file);
+    let mut reader = BufReader::new(file);
     if signature == SEVEN_Z_SIGNATURE {
-        let archive = ArchiveReader::new_with_memory_limit(
-            reader,
-            Password::empty(),
+        let archive = SevenZArchive::read_with_memory_limit(
+            &mut reader,
+            &Password::empty(),
             MAX_SEVEN_Z_MEMORY_KIB,
         )?;
-        Ok(Archive::SevenZ(Box::new(archive)))
+        Ok(Archive::SevenZ {
+            archive: Box::new(archive),
+            source: reader,
+        })
     } else {
         Ok(Archive::Zip(ZipArchive::new(reader)?))
     }
 }
 
 fn list(path: &Path) -> Result<(), Box<dyn Error>> {
-    let mut out = io::stdout().lock();
+    let mut out = BufWriter::new(io::stdout().lock());
     match open_archive(path)? {
         Archive::Zip(archive) => {
             for index in 0..archive.len() {
@@ -59,23 +65,23 @@ fn list(path: &Path) -> Result<(), Box<dyn Error>> {
                 )?;
             }
         }
-        Archive::SevenZ(reader) => {
-            let archive = reader.archive();
+        Archive::SevenZ { archive, .. } => {
             for (index, entry) in archive.files.iter().enumerate() {
-                let method = if entry.has_stream() {
-                    seven_z_block(archive, index)?
-                        .coders
-                        .iter()
-                        .map(|coder| {
-                            EncoderMethod::by_id(coder.encoder_method_id())
-                                .map_or("Unknown", |method| method.name())
-                        })
-                        .collect::<Vec<_>>()
-                        .join("+")
+                write!(out, "{}\t", entry.size())?;
+                if entry.has_stream() {
+                    let (_, block) = seven_z_block(&archive, index)?;
+                    for (position, coder) in block.coders.iter().enumerate() {
+                        if position > 0 {
+                            out.write_all(b"+")?;
+                        }
+                        let name = EncoderMethod::by_id(coder.encoder_method_id())
+                            .map_or("Unknown", |method| method.name());
+                        out.write_all(name.as_bytes())?;
+                    }
                 } else {
-                    String::from("-")
-                };
-                writeln!(out, "{}\t{method}\t{:?}", entry.size(), entry.name())?;
+                    out.write_all(b"-")?;
+                }
+                writeln!(out, "\t{:?}", entry.name())?;
             }
         }
     }
@@ -86,7 +92,12 @@ fn list(path: &Path) -> Result<(), Box<dyn Error>> {
 fn extract(path: &Path, name: &str, output: &Path) -> Result<(), Box<dyn Error>> {
     let mut archive = match open_archive(path)? {
         Archive::Zip(archive) => archive,
-        Archive::SevenZ(mut reader) => return extract_seven_z(&mut reader, name, output),
+        Archive::SevenZ {
+            archive,
+            mut source,
+        } => {
+            return extract_seven_z(&archive, &mut source, name, output);
+        }
     };
     if archive.has_duplicate_names() {
         return Err("ZIP contains duplicate entry names".into());
@@ -103,28 +114,28 @@ fn extract(path: &Path, name: &str, output: &Path) -> Result<(), Box<dyn Error>>
         return Err("only Store and Deflate entries are supported".into());
     }
     let size = entry.size();
-    write_entry(entry, size, output)
+    write_entry(size, output, |file| Ok(copy_entry(entry, size, file)?))
 }
 
 fn seven_z_block(
-    archive: &sevenz_rust2::Archive,
+    archive: &SevenZArchive,
     index: usize,
-) -> Result<&sevenz_rust2::Block, Box<dyn Error>> {
+) -> Result<(usize, &sevenz_rust2::Block), Box<dyn Error>> {
     archive
         .stream_map
         .file_block_index
         .get(index)
         .and_then(|block| *block)
-        .and_then(|block| archive.blocks.get(block))
+        .and_then(|index| archive.blocks.get(index).map(|block| (index, block)))
         .ok_or_else(|| "7z entry has no compression block".into())
 }
 
 fn extract_seven_z(
-    reader: &mut ArchiveReader<BufReader<File>>,
+    archive: &SevenZArchive,
+    source: &mut BufReader<File>,
     name: &str,
     output: &Path,
 ) -> Result<(), Box<dyn Error>> {
-    let archive = reader.archive();
     let mut matching = archive
         .files
         .iter()
@@ -142,22 +153,55 @@ fn extract_seven_z(
         return Err("entry must be a regular file".into());
     }
     let size = entry.size();
-    if size > MAX_ENTRY_BYTES {
-        return Err("entry exceeds the 64 MiB output limit".into());
-    }
     if archive.is_file_encrypted(index) {
         return Err("encrypted 7z entries are unsupported".into());
     }
-    if entry.has_stream()
-        && seven_z_block(archive, index)?.get_unpack_size() > MAX_SEVEN_Z_BLOCK_BYTES
-    {
+    if !entry.has_stream() {
+        return write_entry(size, output, |file| {
+            Ok(copy_entry(io::empty(), size, file)?)
+        });
+    }
+    let (block_index, block) = seven_z_block(archive, index)?;
+    if block.get_unpack_size() > MAX_SEVEN_Z_BLOCK_BYTES {
         return Err("7z compression block exceeds the 512 MiB decode limit".into());
     }
-    let data = reader.read_file(name)?;
-    write_entry(data.as_slice(), size, output)
+    write_entry(size, output, |file| {
+        let mut found = false;
+        BlockDecoder::new(1, block_index, archive, &Password::empty(), source).for_each_entries(
+            &mut |entry, reader| {
+                if entry.name() != name {
+                    return Ok(true);
+                }
+                copy_entry(reader, size, file)?;
+                found = true;
+                Ok(false)
+            },
+        )?;
+        if !found {
+            return Err("7z entry missing from its compression block".into());
+        }
+        Ok(())
+    })
 }
 
-fn write_entry(entry: impl Read, size: u64, output: &Path) -> Result<(), Box<dyn Error>> {
+fn copy_entry(entry: impl Read, size: u64, file: &mut File) -> io::Result<()> {
+    let mut writer = BufWriter::with_capacity(128 * 1024, file);
+    // Leave space for a read through EOF so the decoder can finish integrity checks.
+    let bytes = io::copy(&mut entry.take(size + 1), &mut writer)?;
+    if bytes != size {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("entry declared {size} bytes but produced {bytes}"),
+        ));
+    }
+    writer.flush()
+}
+
+fn write_entry(
+    size: u64,
+    output: &Path,
+    write: impl FnOnce(&mut File) -> Result<(), Box<dyn Error>>,
+) -> Result<(), Box<dyn Error>> {
     if size > MAX_ENTRY_BYTES {
         return Err("entry exceeds the 64 MiB output limit".into());
     }
@@ -166,11 +210,7 @@ fn write_entry(entry: impl Read, size: u64, output: &Path) -> Result<(), Box<dyn
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or_else(|| Path::new("."));
     let mut staged = NamedTempFile::new_in(directory)?;
-    // Leave space for a read through EOF so streaming readers can finish integrity checks.
-    let bytes = io::copy(&mut entry.take(size + 1), &mut staged)?;
-    if bytes != size {
-        return Err(format!("entry declared {size} bytes but produced {bytes}").into());
-    }
+    write(staged.as_file_mut())?;
     staged.as_file().sync_all()?;
     staged.persist_noclobber(output)?;
     Ok(())

@@ -2,7 +2,7 @@
 
 A Rust CLI for inspecting ZIP and native `.7z` archives and extracting one named file. It recreates two 7-Zip workflows in Rust. Official 7-Zip serves as the reference for compatibility tests and benchmarks.
 
-In the Windows benchmark, **Archive Lab listed entries 1.99× to 2.38× as fast with 37% to 40% less peak memory**. Official 7-Zip extracted the test file faster in both formats. [See the results and method](#benchmarks).
+In the Windows benchmark, **Archive Lab listed entries 2.32× to 2.59× as fast and used 37% to 57% less peak memory across the four workloads**. Official 7-Zip extracted the test file faster in both formats. [See the results and method](#benchmarks).
 
 ## Quick start
 
@@ -31,16 +31,16 @@ Archive input is limited to 128 MiB and the selected entry to 64 MiB. For `.7z`,
 
 | Workload | 7-Zip time | Archive Lab time | Time result | 7-Zip peak memory | Archive Lab peak memory | Memory change |
 | --- | ---: | ---: | --- | ---: | ---: | ---: |
-| List ZIP Deflate | 36.52 ms | 15.35 ms | 2.38× as fast | 7.93 MiB | 4.75 MiB | 40.1% less |
-| List solid 7z LZMA2 | 33.22 ms | 16.69 ms | 1.99× as fast | 7.59 MiB | 4.80 MiB | 36.7% less |
-| Extract 16 MiB from ZIP Deflate | 56.65 ms | 361.10 ms | 6.37× as long | 9.10 MiB | 4.86 MiB | 46.6% less |
-| Extract 16 MiB from solid 7z LZMA2 | 61.00 ms | 285.34 ms | 4.68× as long | 32.20 MiB | 45.74 MiB | 42.0% more |
+| List ZIP Deflate | 35.98 ms | 13.91 ms | 2.59× as fast | 7.94 MiB | 4.79 MiB | 39.6% less |
+| List solid 7z LZMA2 | 33.28 ms | 14.35 ms | 2.32× as fast | 7.59 MiB | 4.78 MiB | 37.0% less |
+| Extract 16 MiB from ZIP Deflate | 54.41 ms | 284.95 ms | 5.24× as long | 9.10 MiB | 5.00 MiB | 45.0% less |
+| Extract 16 MiB from solid 7z LZMA2 | 67.55 ms | 322.95 ms | 4.78× as long | 32.20 MiB | 13.71 MiB | 57.4% less |
 
-The Archive Lab executable measured **0.74 MiB**, versus **1.27 MiB** for `7za.exe`, a **41.4% smaller executable** for a narrower feature set.
+The Archive Lab executable measured **0.72 MiB**, versus **1.27 MiB** for `7za.exe`, a **42.9% smaller executable** for a narrower feature set.
 
-Each archive contains 2,048 small text files, a directory entry, and a 16 MiB binary file. Both CLIs listed the same 2,050 names and sizes, and every timed extraction reproduced the original 16 MiB file exactly. The table reports medians from 15 fresh launches per tool and workload after two warmups. The harness alternates run order and measures wall time including process startup and output I/O. Peak memory is the Windows peak working set of the child process. [Raw samples](bench/windows-2026-12-13.json) · [Windows memory counter](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters)
+Each archive contains 2,048 small text files, a directory entry, and a 16 MiB binary file. Both CLIs listed the same 2,050 names and sizes, and every timed extraction reproduced the original 16 MiB file exactly. The table reports medians from 15 fresh launches per tool and workload after two warmups. The harness alternates run order and measures wall time including process startup and output I/O. Peak memory is the Windows peak working set of the child process. [Current samples](bench/windows-2026-12-13-streaming.json) · [Windows memory counter](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters)
 
-These are CLI measurements on one machine. Listing formats differ. Archive Lab stages and syncs extraction output before publishing it, while the baseline uses 7-Zip's normal extraction command. Archive Lab also buffers the selected `.7z` entry. The timings include those implementation choices.
+These are CLI measurements on one machine. Listing formats differ. Archive Lab stages and syncs extraction output before publishing it, while the baseline uses 7-Zip's normal extraction command. Streaming the selected 7z entry lowered Archive Lab's peak memory from 45.74 MiB in the initial benchmark to 13.71 MiB. [Initial benchmark samples](bench/windows-2026-12-13.json)
 
 ### Run the benchmark
 
@@ -62,6 +62,6 @@ cargo build --release --locked
 
 ## How it works
 
-Archive Lab identifies native 7z by its file signature. It delegates decoding and checksum checks to `zip` and `sevenz-rust2`. The application handles entry selection, resource limits, and final file output. The ZIP path streams through a borrowed reader. The solid 7z path may have to decode earlier entries in the same block to reach the selected file. [Rust `Read`](https://doc.rust-lang.org/std/io/trait.Read.html) · [7z format](https://github.com/ip7z/7zip/blob/26.06/DOC/7zFormat.txt)
+Archive Lab identifies native 7z by its file signature. It delegates decoding and checksum checks to `zip` and `sevenz-rust2`. The application handles entry selection, resource limits, and final file output. Both formats stream the selected file through a bounded write buffer. The solid 7z path may have to decode earlier entries in the same block to reach the selected file. [Rust `Read`](https://doc.rust-lang.org/std/io/trait.Read.html) · [7z format](https://github.com/ip7z/7zip/blob/26.06/DOC/7zFormat.txt)
 
 The project began with a local REA inspection of the official 7-Zip executable. That inspection identified Windows file I/O imports. The observable contract for the Rust implementation came from the listings and bytes produced by the reference CLI on local fixtures. [REA CLI guide](https://github.com/morluto/rea/blob/main/docs/getting-started/cli.md)
