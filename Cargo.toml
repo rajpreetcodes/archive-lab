@@ -1,0 +1,10 @@
+[package]
+name = "archive-lab"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+
+[dependencies]
+sevenz-rust2 = { version = "0.28.0", default-features = false }
+tempfile = "3.27.0"
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }

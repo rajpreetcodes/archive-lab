@@ -1,0 +1,541 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "reference_version": "7-Zip (a) 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06",
+  "runs_per_tool": 15,
+  "warmups_per_tool": 2,
+  "payload_bytes": 16777216,
+  "executable_bytes": {
+    "7zip": 1328640,
+    "archive_lab": 778240
+  },
+  "workloads": [
+    {
+      "archive": "ZIP Deflate",
+      "operation": "list",
+      "entries": 2050,
+      "archive_bytes": 8834492,
+      "samples": {
+        "7zip": [
+          {
+            "wall_ns": 155602600,
+            "peak_working_set_bytes": 8318976
+          },
+          {
+            "wall_ns": 34007300,
+            "peak_working_set_bytes": 8318976
+          },
+          {
+            "wall_ns": 34925500,
+            "peak_working_set_bytes": 8335360
+          },
+          {
+            "wall_ns": 36240000,
+            "peak_working_set_bytes": 8327168
+          },
+          {
+            "wall_ns": 35959100,
+            "peak_working_set_bytes": 8318976
+          },
+          {
+            "wall_ns": 36627100,
+            "peak_working_set_bytes": 8318976
+          },
+          {
+            "wall_ns": 37119200,
+            "peak_working_set_bytes": 8318976
+          },
+          {
+            "wall_ns": 36646700,
+            "peak_working_set_bytes": 8327168
+          },
+          {
+            "wall_ns": 36516100,
+            "peak_working_set_bytes": 8327168
+          },
+          {
+            "wall_ns": 42845500,
+            "peak_working_set_bytes": 8323072
+          },
+          {
+            "wall_ns": 38910200,
+            "peak_working_set_bytes": 8318976
+          },
+          {
+            "wall_ns": 35364400,
+            "peak_working_set_bytes": 8327168
+          },
+          {
+            "wall_ns": 35766900,
+            "peak_working_set_bytes": 8327168
+          },
+          {
+            "wall_ns": 36047000,
+            "peak_working_set_bytes": 8318976
+          },
+          {
+            "wall_ns": 36582700,
+            "peak_working_set_bytes": 8318976
+          }
+        ],
+        "archive_lab": [
+          {
+            "wall_ns": 104527100,
+            "peak_working_set_bytes": 4980736
+          },
+          {
+            "wall_ns": 18179600,
+            "peak_working_set_bytes": 4980736
+          },
+          {
+            "wall_ns": 14154200,
+            "peak_working_set_bytes": 4993024
+          },
+          {
+            "wall_ns": 15032700,
+            "peak_working_set_bytes": 4976640
+          },
+          {
+            "wall_ns": 15240000,
+            "peak_working_set_bytes": 4972544
+          },
+          {
+            "wall_ns": 14751800,
+            "peak_working_set_bytes": 4980736
+          },
+          {
+            "wall_ns": 15351100,
+            "peak_working_set_bytes": 4988928
+          },
+          {
+            "wall_ns": 15105900,
+            "peak_working_set_bytes": 4984832
+          },
+          {
+            "wall_ns": 15705500,
+            "peak_working_set_bytes": 4984832
+          },
+          {
+            "wall_ns": 16196300,
+            "peak_working_set_bytes": 4980736
+          },
+          {
+            "wall_ns": 15888600,
+            "peak_working_set_bytes": 4980736
+          },
+          {
+            "wall_ns": 15485400,
+            "peak_working_set_bytes": 4980736
+          },
+          {
+            "wall_ns": 14991400,
+            "peak_working_set_bytes": 4980736
+          },
+          {
+            "wall_ns": 15305800,
+            "peak_working_set_bytes": 4976640
+          },
+          {
+            "wall_ns": 15689500,
+            "peak_working_set_bytes": 4976640
+          }
+        ]
+      }
+    },
+    {
+      "archive": "ZIP Deflate",
+      "operation": "extract",
+      "entries": 2050,
+      "archive_bytes": 8834492,
+      "samples": {
+        "7zip": [
+          {
+            "wall_ns": 55239600,
+            "peak_working_set_bytes": 9543680
+          },
+          {
+            "wall_ns": 55949600,
+            "peak_working_set_bytes": 9547776
+          },
+          {
+            "wall_ns": 56653300,
+            "peak_working_set_bytes": 9547776
+          },
+          {
+            "wall_ns": 57149300,
+            "peak_working_set_bytes": 9539584
+          },
+          {
+            "wall_ns": 55813100,
+            "peak_working_set_bytes": 9543680
+          },
+          {
+            "wall_ns": 58302600,
+            "peak_working_set_bytes": 9543680
+          },
+          {
+            "wall_ns": 58660900,
+            "peak_working_set_bytes": 9547776
+          },
+          {
+            "wall_ns": 65111300,
+            "peak_working_set_bytes": 9539584
+          },
+          {
+            "wall_ns": 62547100,
+            "peak_working_set_bytes": 9539584
+          },
+          {
+            "wall_ns": 91482600,
+            "peak_working_set_bytes": 9547776
+          },
+          {
+            "wall_ns": 58113000,
+            "peak_working_set_bytes": 9547776
+          },
+          {
+            "wall_ns": 50739200,
+            "peak_working_set_bytes": 9535488
+          },
+          {
+            "wall_ns": 52936400,
+            "peak_working_set_bytes": 9543680
+          },
+          {
+            "wall_ns": 56354400,
+            "peak_working_set_bytes": 9547776
+          },
+          {
+            "wall_ns": 56544900,
+            "peak_working_set_bytes": 9551872
+          }
+        ],
+        "archive_lab": [
+          {
+            "wall_ns": 620687300,
+            "peak_working_set_bytes": 5095424
+          },
+          {
+            "wall_ns": 540097900,
+            "peak_working_set_bytes": 5107712
+          },
+          {
+            "wall_ns": 334630000,
+            "peak_working_set_bytes": 5091328
+          },
+          {
+            "wall_ns": 384753700,
+            "peak_working_set_bytes": 5091328
+          },
+          {
+            "wall_ns": 1949535900,
+            "peak_working_set_bytes": 5091328
+          },
+          {
+            "wall_ns": 511609400,
+            "peak_working_set_bytes": 5091328
+          },
+          {
+            "wall_ns": 321180500,
+            "peak_working_set_bytes": 5099520
+          },
+          {
+            "wall_ns": 361098200,
+            "peak_working_set_bytes": 5095424
+          },
+          {
+            "wall_ns": 305597300,
+            "peak_working_set_bytes": 5099520
+          },
+          {
+            "wall_ns": 284392100,
+            "peak_working_set_bytes": 5095424
+          },
+          {
+            "wall_ns": 284711900,
+            "peak_working_set_bytes": 5091328
+          },
+          {
+            "wall_ns": 300326000,
+            "peak_working_set_bytes": 5087232
+          },
+          {
+            "wall_ns": 360426300,
+            "peak_working_set_bytes": 5107712
+          },
+          {
+            "wall_ns": 741938800,
+            "peak_working_set_bytes": 5095424
+          },
+          {
+            "wall_ns": 552316200,
+            "peak_working_set_bytes": 5099520
+          }
+        ]
+      }
+    },
+    {
+      "archive": "7z solid LZMA2",
+      "operation": "list",
+      "entries": 2050,
+      "archive_bytes": 8406725,
+      "samples": {
+        "7zip": [
+          {
+            "wall_ns": 34497100,
+            "peak_working_set_bytes": 7962624
+          },
+          {
+            "wall_ns": 31828600,
+            "peak_working_set_bytes": 7962624
+          },
+          {
+            "wall_ns": 33215100,
+            "peak_working_set_bytes": 7962624
+          },
+          {
+            "wall_ns": 32385900,
+            "peak_working_set_bytes": 7962624
+          },
+          {
+            "wall_ns": 33710000,
+            "peak_working_set_bytes": 7970816
+          },
+          {
+            "wall_ns": 37046000,
+            "peak_working_set_bytes": 7962624
+          },
+          {
+            "wall_ns": 36414900,
+            "peak_working_set_bytes": 7958528
+          },
+          {
+            "wall_ns": 35902700,
+            "peak_working_set_bytes": 7966720
+          },
+          {
+            "wall_ns": 37312800,
+            "peak_working_set_bytes": 7974912
+          },
+          {
+            "wall_ns": 39876900,
+            "peak_working_set_bytes": 7958528
+          },
+          {
+            "wall_ns": 32891700,
+            "peak_working_set_bytes": 7966720
+          },
+          {
+            "wall_ns": 31759100,
+            "peak_working_set_bytes": 7962624
+          },
+          {
+            "wall_ns": 32315900,
+            "peak_working_set_bytes": 7962624
+          },
+          {
+            "wall_ns": 32193600,
+            "peak_working_set_bytes": 7962624
+          },
+          {
+            "wall_ns": 31031800,
+            "peak_working_set_bytes": 7966720
+          }
+        ],
+        "archive_lab": [
+          {
+            "wall_ns": 16013800,
+            "peak_working_set_bytes": 5038080
+          },
+          {
+            "wall_ns": 16781000,
+            "peak_working_set_bytes": 5046272
+          },
+          {
+            "wall_ns": 17169500,
+            "peak_working_set_bytes": 5033984
+          },
+          {
+            "wall_ns": 15234200,
+            "peak_working_set_bytes": 5038080
+          },
+          {
+            "wall_ns": 16518000,
+            "peak_working_set_bytes": 5046272
+          },
+          {
+            "wall_ns": 17623900,
+            "peak_working_set_bytes": 5046272
+          },
+          {
+            "wall_ns": 16820100,
+            "peak_working_set_bytes": 5033984
+          },
+          {
+            "wall_ns": 17443600,
+            "peak_working_set_bytes": 5033984
+          },
+          {
+            "wall_ns": 16696100,
+            "peak_working_set_bytes": 5050368
+          },
+          {
+            "wall_ns": 17307600,
+            "peak_working_set_bytes": 5038080
+          },
+          {
+            "wall_ns": 16689200,
+            "peak_working_set_bytes": 5033984
+          },
+          {
+            "wall_ns": 15289400,
+            "peak_working_set_bytes": 5042176
+          },
+          {
+            "wall_ns": 16282100,
+            "peak_working_set_bytes": 5025792
+          },
+          {
+            "wall_ns": 15303200,
+            "peak_working_set_bytes": 5017600
+          },
+          {
+            "wall_ns": 14573500,
+            "peak_working_set_bytes": 5029888
+          }
+        ]
+      }
+    },
+    {
+      "archive": "7z solid LZMA2",
+      "operation": "extract",
+      "entries": 2050,
+      "archive_bytes": 8406725,
+      "samples": {
+        "7zip": [
+          {
+            "wall_ns": 61775700,
+            "peak_working_set_bytes": 33759232
+          },
+          {
+            "wall_ns": 59365200,
+            "peak_working_set_bytes": 33767424
+          },
+          {
+            "wall_ns": 64058700,
+            "peak_working_set_bytes": 33771520
+          },
+          {
+            "wall_ns": 58719000,
+            "peak_working_set_bytes": 33767424
+          },
+          {
+            "wall_ns": 63296700,
+            "peak_working_set_bytes": 33763328
+          },
+          {
+            "wall_ns": 65501400,
+            "peak_working_set_bytes": 33771520
+          },
+          {
+            "wall_ns": 60461700,
+            "peak_working_set_bytes": 33775616
+          },
+          {
+            "wall_ns": 81990900,
+            "peak_working_set_bytes": 33763328
+          },
+          {
+            "wall_ns": 60862800,
+            "peak_working_set_bytes": 33767424
+          },
+          {
+            "wall_ns": 55130400,
+            "peak_working_set_bytes": 33763328
+          },
+          {
+            "wall_ns": 66817500,
+            "peak_working_set_bytes": 33767424
+          },
+          {
+            "wall_ns": 60996300,
+            "peak_working_set_bytes": 33779712
+          },
+          {
+            "wall_ns": 59456900,
+            "peak_working_set_bytes": 33771520
+          },
+          {
+            "wall_ns": 60624400,
+            "peak_working_set_bytes": 33763328
+          },
+          {
+            "wall_ns": 63671400,
+            "peak_working_set_bytes": 33767424
+          }
+        ],
+        "archive_lab": [
+          {
+            "wall_ns": 408881400,
+            "peak_working_set_bytes": 47947776
+          },
+          {
+            "wall_ns": 303813500,
+            "peak_working_set_bytes": 47919104
+          },
+          {
+            "wall_ns": 306648600,
+            "peak_working_set_bytes": 47960064
+          },
+          {
+            "wall_ns": 249325000,
+            "peak_working_set_bytes": 47960064
+          },
+          {
+            "wall_ns": 257474200,
+            "peak_working_set_bytes": 47972352
+          },
+          {
+            "wall_ns": 357636100,
+            "peak_working_set_bytes": 47947776
+          },
+          {
+            "wall_ns": 285336100,
+            "peak_working_set_bytes": 47976448
+          },
+          {
+            "wall_ns": 253157700,
+            "peak_working_set_bytes": 47919104
+          },
+          {
+            "wall_ns": 274252300,
+            "peak_working_set_bytes": 47960064
+          },
+          {
+            "wall_ns": 306205800,
+            "peak_working_set_bytes": 47960064
+          },
+          {
+            "wall_ns": 282252300,
+            "peak_working_set_bytes": 47935488
+          },
+          {
+            "wall_ns": 300837500,
+            "peak_working_set_bytes": 47927296
+          },
+          {
+            "wall_ns": 361925600,
+            "peak_working_set_bytes": 48033792
+          },
+          {
+            "wall_ns": 278243000,
+            "peak_working_set_bytes": 47939584
+          },
+          {
+            "wall_ns": 274433000,
+            "peak_working_set_bytes": 47960064
+          }
+        ]
+      }
+    }
+  ]
+}
